@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S10 · Flujo de caja descontado (DCF)</title>
+<style>
+:root{color-scheme:dark;--bg:#110e19;--card:#201a2d;--border:#44334e;--muted:#c2b4d1;--text:#f7efff;--pink:#f5a3df;--purple:#ad92ff;--green:#7fe1be;--warn:#ffc98e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif}main{max-width:1060px;margin:auto;padding:clamp(12px,3vw,30px)}h1{font-size:clamp(24px,4vw,35px);line-height:1.18;margin:8px 0}h2{font-size:18px;margin:0 0 14px}p{margin:6px 0;color:var(--muted)}header{margin-bottom:20px}.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--pink);font-weight:750}.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:clamp(14px,2.5vw,22px);margin-bottom:16px}.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:12px}.rates{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:14px}label{display:block;font-size:13px;color:var(--muted)}input{width:100%;min-width:0;margin-top:5px;border:1px solid #574666;background:#15101f;color:var(--text);border-radius:9px;padding:10px;font:inherit;outline-offset:3px}input:focus{outline:2px solid var(--purple)}input[aria-invalid=true]{border-color:var(--warn)}button{font:inherit;font-weight:700;color:#170d22;background:var(--pink);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}button:focus-visible{outline:2px solid white;outline-offset:3px}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}.small{font-size:12px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}.metric{background:#181321;border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}.metric strong{display:block;color:var(--pink);font-size:clamp(17px,2.5vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:5px}.metric span{color:var(--muted);font-size:13px}.metric.feature{background:#2f2142;border-color:#a17ae9}.metric.feature strong{color:#d6c4ff}.error{background:#39231d;border:1px solid #ac7648;color:var(--warn);padding:10px 14px;border-radius:10px;margin-top:12px}.chart-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}.chart-grid .panel{min-width:0}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-bottom:12px}.dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}.nom{background:var(--purple)}.pv{background:var(--pink)}.barrow{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;align-items:center;margin:10px 0}.barlabel{font-size:12px;color:var(--muted)}.pair{min-width:0}.barline{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,auto);gap:6px;align-items:center;margin:4px 0}.track{height:12px;background:#332a40;border-radius:3px;position:relative;overflow:hidden}.track i{height:100%;position:absolute;top:0;border-radius:3px}.track b{position:absolute;width:1px;height:100%;background:#b8a9c8;z-index:2}.amount{font-size:11px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.donut{width:min(190px,68%);aspect-ratio:1;margin:10px auto 16px;border-radius:50%;display:grid;place-items:center}.donut-center{width:72%;aspect-ratio:1;background:var(--card);border-radius:50%;display:grid;place-content:center;text-align:center;gap:2px}.donut-center strong{font-size:clamp(17px,4vw,25px);color:var(--pink)}.donut-center span{font-size:11px;color:var(--muted)}.comp-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px}.comp-row strong{overflow-wrap:anywhere}.interpret{border-left:4px solid var(--purple);padding-left:14px}.interpret p{color:var(--text)}.warning{color:var(--warn)!important}details{color:var(--muted)}summary{cursor:pointer;font-weight:650;color:var(--text)}.formula{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}footer{font-size:12px;color:var(--muted);padding:0 2px 12px}[hidden]{display:none!important}@media(max-width:740px){.chart-grid{grid-template-columns:1fr;gap:0}}@media(max-width:370px){.barline{grid-template-columns:minmax(0,1fr) minmax(80px,auto)}.barrow{grid-template-columns:42px minmax(0,1fr)}}
+
+/* Responsive result cards: preserve complete monetary values. */
+.metrics{grid-template-columns:minmax(0,1fr)}
+.metric{container-type:inline-size;display:flex;flex-direction:column;gap:5px}
+.metric span{display:block}
+.metric strong{margin-top:auto;font-size:20px;font-size:clamp(14px,7.5cqi,24px);white-space:nowrap;overflow-x:auto;overflow-wrap:normal;max-width:100%;padding-bottom:2px;line-height:1.25}
+@media(min-width:560px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:860px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Fixed label column within each chart keeps all bar tracks the same width. */
+.barline{grid-template-columns:minmax(0,1fr) minmax(90px,38%)}
+</style>
+</head>
+<body><main>
+<header><div class="kicker">Trading Academy Lab · S10</div><h1>Flujo de caja descontado (DCF)</h1><p>Estima el valor de una empresa a partir de sus flujos de caja libre futuros, descontados al presente.</p></header>
+<section class="panel" aria-labelledby="input-title"><h2 id="input-title">1. Datos del escenario</h2>
+<div class="inputs" id="cashInputs">
+<label>FCFF año 1 (CAD)<input id="f1" type="number" step="any" value="100000"></label>
+<label>FCFF año 2 (CAD)<input id="f2" type="number" step="any" value="120000"></label>
+<label>FCFF año 3 (CAD)<input id="f3" type="number" step="any" value="150000"></label>
+<label>FCFF año 4 (CAD)<input id="f4" type="number" step="any" value="180000"></label>
+<label>FCFF año 5 (CAD)<input id="f5" type="number" step="any" value="200000"></label>
+</div><div class="inputs rates">
+<label>Tasa de descuento (WACC, %)<input id="r" type="number" step="any" value="10"></label>
+<label>Crecimiento perpetuo (g, %)<input id="g" type="number" step="any" value="3"></label>
+</div><div id="error" class="error" role="alert" hidden></div>
+<div class="actions"><p class="small">Introduce porcentajes como 10, no como 0.10. Se requiere WACC &gt; g.</p><button id="reset" type="button">Restablecer valores</button></div></section>
+<div id="results" aria-live="polite">
+<section class="panel"><h2>2. Resultados</h2><div class="metrics">
+<div class="metric"><span>Valor presente de los FCFF (años 1–5)</span><strong id="pvsum">—</strong></div>
+<div class="metric"><span>FCFF proyectado (año 6)</span><strong id="year6">—</strong></div>
+<div class="metric"><span>Valor terminal (año 5)</span><strong id="tv">—</strong></div>
+<div class="metric"><span>Valor presente del valor terminal</span><strong id="pvtv">—</strong></div>
+<div class="metric feature"><span>Enterprise Value (EV)</span><strong id="ev">—</strong></div>
+<div class="metric"><span>Participación del valor terminal</span><strong id="weight">—</strong></div>
+</div></section>
+<div class="chart-grid">
+<section class="panel"><h2>3. FCFF nominal vs. descontado</h2><div class="legend"><span><i class="dot nom"></i>Nominal</span><span><i class="dot pv"></i>Valor presente</span></div><div id="annual"></div><p class="small">Todas las barras comparten una escala común; los valores negativos se extienden a la izquierda del cero.</p></section>
+<section class="panel"><h2>4. Composición del EV</h2><div id="composition"></div><div class="comp-row"><span><i class="dot nom"></i>FCFF descontados</span><strong id="cpv">—</strong></div><div class="comp-row"><span><i class="dot pv"></i>Valor terminal descontado</span><strong id="ctv">—</strong></div></section>
+</div>
+<section class="panel interpret"><h2>5. Interpretación</h2><p id="interpretation"></p><p id="warning" class="warning" hidden></p></section>
+</div>
+<section class="panel"><details><summary>Fórmulas utilizadas</summary><p class="formula">PVₜ = FCFFₜ / (1 + r)ᵗ</p><p class="formula">PV FCFF = Σ PVₜ (años 1–5)</p><p class="formula">FCFF₆ = FCFF₅ × (1 + g)</p><p class="formula">TV₅ = FCFF₆ / (r − g)</p><p class="formula">PV TV = TV₅ / (1 + r)⁵</p><p class="formula">EV = PV FCFF + PV TV</p><p class="formula">Participación TV = PV TV / EV × 100 (si EV &gt; 0)</p></details></section>
+<footer>Simulador educativo · CAD · Modelo de crecimiento perpetuo de Gordon. El EV no equivale al valor del patrimonio ni al precio de una acción. Las estimaciones dependen de los supuestos.</footer>
+</main>
+<script>
+'use strict';
+const defaults=[100000,120000,150000,180000,200000,10,3];
+const ids=['f1','f2','f3','f4','f5','r','g'];
+const inputs=ids.map(id=>document.getElementById(id));
+const $=id=>document.getElementById(id);
+const cad=new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD',currencyDisplay:'code',minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=new Intl.NumberFormat('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>cad.format(Object.is(n,-0)?0:n);
+const percent=n=>pct.format(n)+'%';
+function calculate(f,r,g){
+ const pv=f.map((v,i)=>v/Math.pow(1+r,i+1));
+ const pvsum=pv.reduce((a,b)=>a+b,0);
+ const year6=f[4]*(1+g);
+ const tv=year6/(r-g), pvtv=tv/Math.pow(1+r,5), ev=pvsum+pvtv;
+ const weight=ev>0?pvtv/ev*100:null;
+ return {pv,pvsum,year6,tv,pvtv,ev,weight};
+}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function bars(container,rows){
+ container.replaceChildren();
+ const values=rows.flatMap(row=>row.items.map(a=>a.value));
+ const lo=Math.min(0,...values),hi=Math.max(0,...values),span=hi-lo||1;
+ const zero=-lo/span*100;
+ for(const row of rows){
+  const item=el('div','barrow');item.append(el('div','barlabel',row.label));
+  const pair=el('div','pair');
+  for(const data of row.items){
+   const line=el('div','barline'),track=el('div','track'),bar=el('i',data.cls),axis=el('b');
+   const end=(data.value-lo)/span*100;
+   bar.style.left=Math.min(zero,end)+'%';bar.style.width=Math.abs(end-zero)+'%';axis.style.left=zero+'%';
+   track.append(bar,axis);track.title=money(data.value);line.append(track,el('span','amount',money(data.value)));pair.append(line);
+  }item.append(pair);container.append(item);
+ }
+}
+function showError(msg,indices){
+ $('error').textContent=msg;$('error').hidden=false;$('results').hidden=true;
+ indices.forEach(i=>inputs[i].setAttribute('aria-invalid','true'));
+}
+function update(){
+ inputs.forEach(e=>e.removeAttribute('aria-invalid'));
+ const a=inputs.map(e=>e.valueAsNumber);
+ const bad=a.flatMap((v,i)=>!Number.isFinite(v)||inputs[i].validity.badInput?[i]:[]);
+ if(bad.length)return showError('Completa todos los campos con números válidos.',bad);
+ const f=a.slice(0,5),r=a[5]/100,g=a[6]/100;
+ const tooBig=f.flatMap((v,i)=>Math.abs(v)>1e12?[i]:[]);
+ if(tooBig.length)return showError('El valor absoluto de cada FCFF no puede superar CAD 1,000,000,000,000.',tooBig);
+ if(f[4]<=0)return showError('El FCFF del año 5 debe ser mayor que cero para este modelo.',[4]);
+ if(a[5]<=0||a[5]>100)return showError('La tasa de descuento debe ser mayor que 0% y como máximo 100%.',[5]);
+ if(a[6]<0||a[6]>100)return showError('El crecimiento perpetuo debe estar entre 0% y 100%.',[6]);
+ if(!(r>g))return showError('La tasa de descuento debe ser estrictamente mayor que el crecimiento perpetuo.',[5,6]);
+ const x=calculate(f,r,g);
+ if(![...x.pv,x.pvsum,x.year6,x.tv,x.pvtv,x.ev,...(x.weight===null?[]:[x.weight])].every(Number.isFinite))return showError('El resultado excede el rango de cálculo. Ajusta los supuestos.',[]);
+ $('error').hidden=true;$('results').hidden=false;
+ for(const k of ['pvsum','year6','tv','pvtv','ev'])$(k).textContent=money(x[k]);
+ $('weight').textContent=x.weight===null?'N/D':percent(x.weight);
+ $('cpv').textContent=money(x.pvsum);$('ctv').textContent=money(x.pvtv);
+ bars($('annual'),f.map((v,i)=>({label:'Año '+(i+1),items:[{value:v,cls:'nom'},{value:x.pv[i],cls:'pv'}]})));
+ const comp=$('composition');comp.replaceChildren();
+ if(x.ev>0&&x.pvsum>=0&&x.pvtv>=0){
+  const d=el('div','donut'),p=x.pvtv/x.ev*100,c=el('div','donut-center');
+  d.style.background='conic-gradient(var(--pink) 0% '+p+'%, var(--purple) '+p+'% 100%)';
+  d.setAttribute('role','img');d.setAttribute('aria-label','Participación del valor terminal '+percent(p));
+  c.append(el('strong','',percent(p)),el('span','','Valor terminal'));d.append(c);comp.append(d);
+ }else{
+  bars(comp,[{label:'FCFF',items:[{value:x.pvsum,cls:'nom'}]},{label:'Terminal',items:[{value:x.pvtv,cls:'pv'}]}]);
+  comp.append(el('p','small','Barras con signo: la gráfica circular no representa adecuadamente estos componentes.'));
+ }
+ $('interpretation').textContent='Con una tasa de descuento de '+percent(a[5])+' y un crecimiento perpetuo de '+percent(a[6])+', el valor empresarial estimado es '+money(x.ev)+'. '+(x.weight===null?'La participación porcentual del valor terminal no se define para un EV igual o menor que cero.':'El valor terminal descontado representa '+percent(x.weight)+' del EV estimado.');
+ const warnings=[];
+ if(x.ev<=0)warnings.push('EV no positivo: revisa la viabilidad y los supuestos del escenario.');
+ if(x.pvsum<0&&x.ev>0)warnings.push('Los FCFF explícitos descontados son negativos. La participación terminal puede superar el 100%.');
+ if(x.weight!==null&&x.weight>=70)warnings.push('Alta dependencia del valor terminal: pequeñas variaciones en la tasa o el crecimiento pueden cambiar sustancialmente la valoración.');
+ if(a[5]-a[6]<1)warnings.push('La diferencia entre WACC y crecimiento es inferior a un punto porcentual; el valor terminal es especialmente sensible.');
+ $('warning').textContent=warnings.join(' ');$('warning').hidden=!warnings.length;
+}
+inputs.forEach(e=>e.addEventListener('input',update));
+$('reset').addEventListener('click',()=>{inputs.forEach((e,i)=>e.value=defaults[i]);update()});
+update();
+</script></body></html>
