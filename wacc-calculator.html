@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S11 · Calculadora WACC</title><style>
+:root{color-scheme:dark;--bg:#110e19;--card:#201a2d;--border:#44334e;--muted:#c2b4d1;--text:#f7efff;--pink:#f5a3df;--purple:#ad92ff;--green:#7fe1be;--warn:#ffc98e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif}main{max-width:1060px;margin:auto;padding:clamp(12px,3vw,30px)}h1{font-size:clamp(24px,4vw,35px);line-height:1.18;margin:8px 0}h2{font-size:18px;margin:0 0 14px}p{margin:6px 0;color:var(--muted)}header{margin-bottom:20px}.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--pink);font-weight:750}.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:clamp(14px,2.5vw,22px);margin-bottom:16px}.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:12px}.rates{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:14px}label{display:block;font-size:13px;color:var(--muted)}input{width:100%;min-width:0;margin-top:5px;border:1px solid #574666;background:#15101f;color:var(--text);border-radius:9px;padding:10px;font:inherit;outline-offset:3px}input:focus{outline:2px solid var(--purple)}input[aria-invalid=true]{border-color:var(--warn)}button{font:inherit;font-weight:700;color:#170d22;background:var(--pink);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}button:focus-visible{outline:2px solid white;outline-offset:3px}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}.small{font-size:12px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}.metric{background:#181321;border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}.metric strong{display:block;color:var(--pink);font-size:clamp(17px,2.5vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:5px}.metric span{color:var(--muted);font-size:13px}.metric.feature{background:#2f2142;border-color:#a17ae9}.metric.feature strong{color:#d6c4ff}.error{background:#39231d;border:1px solid #ac7648;color:var(--warn);padding:10px 14px;border-radius:10px;margin-top:12px}.chart-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}.chart-grid .panel{min-width:0}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-bottom:12px}.dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}.nom{background:var(--purple)}.pv{background:var(--pink)}.barrow{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;align-items:center;margin:10px 0}.barlabel{font-size:12px;color:var(--muted)}.pair{min-width:0}.barline{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,auto);gap:6px;align-items:center;margin:4px 0}.track{height:12px;background:#332a40;border-radius:3px;position:relative;overflow:hidden}.track i{height:100%;position:absolute;top:0;border-radius:3px}.track b{position:absolute;width:1px;height:100%;background:#b8a9c8;z-index:2}.amount{font-size:11px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.donut{width:min(190px,68%);aspect-ratio:1;margin:10px auto 16px;border-radius:50%;display:grid;place-items:center}.donut-center{width:72%;aspect-ratio:1;background:var(--card);border-radius:50%;display:grid;place-content:center;text-align:center;gap:2px}.donut-center strong{font-size:clamp(17px,4vw,25px);color:var(--pink)}.donut-center span{font-size:11px;color:var(--muted)}.comp-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px}.comp-row strong{overflow-wrap:anywhere}.interpret{border-left:4px solid var(--purple);padding-left:14px}.interpret p{color:var(--text)}.warning{color:var(--warn)!important}details{color:var(--muted)}summary{cursor:pointer;font-weight:650;color:var(--text)}.formula{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}footer{font-size:12px;color:var(--muted);padding:0 2px 12px}[hidden]{display:none!important}@media(max-width:740px){.chart-grid{grid-template-columns:1fr;gap:0}}@media(max-width:370px){.barline{grid-template-columns:minmax(0,1fr) minmax(80px,auto)}.barrow{grid-template-columns:42px minmax(0,1fr)}}
+
+/* Responsive result cards: preserve complete monetary values. */
+.metrics{grid-template-columns:minmax(0,1fr)}
+.metric{container-type:inline-size;display:flex;flex-direction:column;gap:5px}
+.metric span{display:block}
+.metric strong{margin-top:auto;font-size:20px;font-size:clamp(14px,7.5cqi,24px);white-space:nowrap;overflow-x:auto;overflow-wrap:normal;max-width:100%;padding-bottom:2px;line-height:1.25}
+@media(min-width:560px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:860px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Fixed label column within each chart keeps all bar tracks the same width. */
+.barline{grid-template-columns:minmax(0,1fr) minmax(90px,38%)}
+
+.subheading{font-size:14px;color:var(--purple);margin:18px 0 10px;font-weight:700}.stackbar{display:flex;height:24px;border-radius:6px;overflow:hidden;background:#332a40;margin:14px 0}.stackbar>div{height:100%;min-width:0}.exercise{border-top:1px solid var(--border);padding:14px 0}.exercise:first-of-type{border-top:0}.exercise h3{font-size:15px;margin:0 0 6px}.exercise details{margin-top:10px;background:#181321;border-radius:8px;padding:10px}.muted{color:var(--muted)}.question-list{padding-left:20px;color:var(--muted)}.question-list li{margin:7px 0}.chart-value{font-weight:700;color:var(--text)}.case{display:flex;flex-direction:column;gap:7px;margin:12px 0}.case .track{height:18px}.case .track i{left:0}.positive{color:var(--green)}.negative{color:var(--warn)}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}.input-note{margin:10px 0 0}.metric strong{white-space:normal;overflow-wrap:anywhere;overflow-x:visible;font-size:clamp(15px,7.1cqi,24px)}.mini{font-size:12px}.legend{margin-top:10px}.track i{transition:width .15s ease}
+</style></head><body><main>
+<header><div class="kicker">Trading Academy Lab · S11</div><h1>Calculadora WACC</h1><p>Calcula el costo promedio ponderado de capital y explora su impacto en el modelo DCF de la Clase 26.</p></header>
+<section class="panel"><h2>1. Datos del escenario</h2>
+<div class="subheading">Estructura de capital</div><div class="grid2">
+<label>Valor de mercado del patrimonio (CAD)<input id="e" type="number" step="any" min="0" value="600000"></label>
+<label>Valor de mercado de la deuda (CAD)<input id="d" type="number" step="any" min="0" value="400000"></label>
+</div><div class="subheading">Costo del capital propio · CAPM</div><div class="inputs">
+<label>Tasa libre de riesgo (%)<input id="rf" type="number" step="any" value="4"></label>
+<label>Beta (β)<input id="beta" type="number" step="any" value="1.2"></label>
+<label>Prima de riesgo del mercado (%)<input id="erp" type="number" step="any" value="6"></label>
+</div><div class="subheading">Costo de la deuda</div><div class="grid2">
+<label>Costo antes de impuestos (%)<input id="kd" type="number" step="any" value="6"></label>
+<label>Tasa impositiva (%)<input id="tax" type="number" step="any" value="25"></label>
+</div><div id="error" class="error" role="alert" hidden></div>
+<div class="actions"><p class="small">Introduce 6 para 6%, no 0.06. Valores hipotéticos de la Clase 27.</p><button id="reset" type="button">Restablecer valores</button></div></section>
+<div id="results" aria-live="polite">
+<section class="panel"><h2>2. Resultados del WACC</h2><div class="metrics">
+<div class="metric"><span>Capital total</span><strong id="total">—</strong></div>
+<div class="metric"><span>Cost of Equity (Ke)</span><strong id="ke">—</strong></div>
+<div class="metric"><span>After-Tax Cost of Debt</span><strong id="kn">—</strong></div>
+<div class="metric"><span>Contribución del capital propio</span><strong id="ce">—</strong></div>
+<div class="metric"><span>Contribución de la deuda</span><strong id="cd">—</strong></div>
+<div class="metric feature"><span>WACC</span><strong id="wacc">—</strong></div>
+</div></section>
+<div class="chart-grid">
+<section class="panel"><h2>3. Estructura de capital</h2>
+<div class="stackbar" id="capitalBar" role="img"><div class="nom" id="eqbar"></div><div class="pv" id="debtbar"></div></div>
+<div class="comp-row"><span><i class="dot nom"></i>Equity</span><strong id="we">—</strong></div>
+<div class="comp-row"><span><i class="dot pv"></i>Debt</span><strong id="wd">—</strong></div>
+<p class="small">Ponderaciones según el valor de mercado de cada fuente.</p>
+</section>
+<section class="panel"><h2>4. Composición del WACC</h2>
+<div class="stackbar" id="costBar" role="img"><div class="nom" id="cebar"></div><div class="pv" id="cdbar"></div></div>
+<div class="comp-row"><span><i class="dot nom"></i>Capital propio</span><strong id="ce2">—</strong></div>
+<div class="comp-row"><span><i class="dot pv"></i>Deuda</span><strong id="cd2">—</strong></div>
+<p class="small">Los aportes al WACC se expresan en puntos porcentuales.</p></section>
+</div>
+<section class="panel"><h2>5. Impacto en el DCF</h2>
+<p>FCFF años 1–5: CAD 100,000 · 120,000 · 150,000 · 180,000 · 200,000. Crecimiento perpetuo fijo: 3%.</p>
+<div class="metrics" style="margin-top:14px">
+<div class="metric"><span>EV original · 10%</span><strong id="base">—</strong></div>
+<div class="metric feature"><span>EV con el WACC calculado</span><strong id="ev">—</strong></div>
+<div class="metric"><span>Variación respecto al original</span><strong id="change">—</strong></div>
+<div class="metric"><span>Valor presente de los FCFF</span><strong id="pvsum">—</strong></div>
+<div class="metric"><span>Valor terminal descontado</span><strong id="pvtv">—</strong></div>
+<div class="metric"><span>Peso del valor terminal</span><strong id="weight">—</strong></div>
+</div><div id="dcfError" class="error" role="status" hidden></div>
+<div id="evChart"><div class="case"><div class="comp-row"><span>EV original (10%)</span><strong id="baseLabel"></strong></div><div class="track"><i id="baseBar" class="nom"></i></div></div><div class="case"><div class="comp-row"><span>EV con WACC</span><strong id="evLabel"></strong></div><div class="track"><i id="evBar" class="pv"></i></div></div></div>
+</section>
+<section class="panel interpret"><h2>6. Interpretación</h2><p id="interpretation"></p><p id="warning" class="warning" hidden></p></section></div>
+<section class="panel"><h2>7. Actividad práctica</h2><p>Restablece los valores iniciales antes de cada ejercicio. Intenta resolverlos por tu cuenta y luego consulta la solución.</p>
+<div class="exercise"><h3>Ejercicio 1 · Riesgo del capital propio</h3><p>Aumenta la beta de 1.2 a 1.5. ¿Cómo cambia el costo del capital propio y el WACC? ¿Qué ocurre con el EV?</p><details><summary>Ver solución</summary><p>Ke = 13.00%; WACC = 9.60%. El EV disminuye respecto al escenario inicial de 8.52%, manteniendo los flujos y g constantes.</p></details></div>
+<div class="exercise"><h3>Ejercicio 2 · Costo de la deuda</h3><p>Aumenta el costo de la deuda del 6% al 8%. ¿Cómo cambia su costo neto y el WACC?</p><details><summary>Ver solución</summary><p>Kd neto = 6.00%; WACC = 9.12%. Aumenta la tasa de descuento y disminuye el EV respecto al escenario inicial.</p></details></div>
+<div class="exercise"><h3>Ejercicio 3 · Escudo fiscal</h3><p>Reduce la tasa impositiva de 25% a 0%. ¿Qué ocurre con la contribución de la deuda y el WACC?</p><details><summary>Ver solución</summary><p>Kd neto = 6.00%; aporte de la deuda = 2.40 puntos porcentuales; WACC = 9.12%. El EV disminuye en este ejemplo.</p></details></div>
+</section>
+<section class="panel"><h2>8. Consideraciones y limitaciones</h2><ul class="question-list">
+<li>Los supuestos son hipotéticos. El CAPM no garantiza una rentabilidad futura.</li>
+<li>Las ponderaciones deben representar valores de mercado y una estructura de capital coherente con el riesgo esperado.</li>
+<li>El beneficio fiscal supone que los intereses son deducibles y la empresa puede aprovechar el ahorro fiscal.</li>
+<li>El modelo mantiene flujos, beta y costos constantes cuando se modifica la estructura de capital; en la realidad el apalancamiento también afecta el riesgo y los costos.</li>
+<li>El DCF solo se calcula cuando WACC &gt; 3%. Una diferencia muy pequeña hace que el valor terminal sea extremadamente sensible.</li></ul>
+<details><summary>Fórmulas utilizadas</summary><p class="formula">wE = E / (E + D) · wD = D / (E + D)</p><p class="formula">Ke = Rf + β × ERP</p><p class="formula">Kd neto = Kd × (1 − T)</p><p class="formula">WACC = wE × Ke + wD × Kd neto</p><p class="formula">EV = Σ FCFFₜ / (1 + WACC)ᵗ + [FCFF₅ × (1 + g) / (WACC − g)] / (1 + WACC)⁵</p></details></section>
+<section class="panel"><h2>9. Mis conclusiones</h2><ol class="question-list"><li>¿Qué relación existe entre riesgo, costo de capital y valor empresarial?</li><li>¿Por qué una mayor proporción de deuda no garantiza un menor WACC?</li><li>¿Qué supuestos comprobarías antes de emplear el WACC de una empresa real?</li></ol><p class="small">Registra tus respuestas en Notion.</p></section>
+<footer>Simulador educativo · CAD · Clase 27. El Enterprise Value no equivale al valor del patrimonio ni al precio por acción.</footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ids=['e','d','rf','beta','erp','kd','tax'],defaults=[600000,400000,4,1.2,6,6,25];
+const inputs=ids.map($), flows=[100000,120000,150000,180000,200000],g=.03;
+const cad=new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD',currencyDisplay:'code',maximumFractionDigits:2,minimumFractionDigits:2});
+const fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:2,minimumFractionDigits:2});
+const money=n=>cad.format(n), pct=n=>fmt.format(n)+'%', pp=n=>fmt.format(n)+' p. p.';
+function dcf(w){const r=w/100;if(r<=g)return null;const pvsum=flows.reduce((s,f,i)=>s+f/(1+r)**(i+1),0);const pvtv=flows[4]*(1+g)/(r-g)/(1+r)**5;const ev=pvsum+pvtv;return {pvsum,pvtv,ev,weight:100*pvtv/ev}}
+function compute(e,d,rf,beta,erp,kd,tax){const total=e+d,we=e/total,wd=d/total,ke=rf+beta*erp,kn=kd*(1-tax/100),ce=we*ke,cd=wd*kn;return {total,we,wd,ke,kn,ce,cd,w:ce+cd}}
+const baseline=dcf(10);
+function error(msg,indices){$('error').textContent=msg;$('error').hidden=false;$('results').hidden=true;indices.forEach(i=>inputs[i].setAttribute('aria-invalid','true'))}
+function update(){
+ inputs.forEach(el=>el.removeAttribute('aria-invalid'));
+ const a=inputs.map(el=>el.valueAsNumber),bad=a.flatMap((v,i)=>Number.isFinite(v)?[]:[i]);
+ if(bad.length)return error('Completa todos los campos con números válidos.',bad);
+ const [e,d,rf,beta,erp,kd,tax]=a;
+ if(e<0||d<0||e>1e12||d>1e12||e+d<=0)return error('Equity y Debt deben estar entre 0 y CAD 1 billón, y el total debe ser positivo.',[0,1]);
+ if([rf,erp,kd,tax].some(v=>v<0||v>100))return error('Introduce tasas entre 0% y 100%.',[2,4,5,6].filter(i=>a[i]<0||a[i]>100));
+ if(beta<0||beta>10)return error('Para este ejercicio utiliza una beta entre 0 y 10.',[3]);
+ const x=compute(...a);$('error').hidden=true;$('results').hidden=false;
+ $('total').textContent=money(x.total);for(const k of ['ke','kn'])$(k).textContent=pct(x[k]);
+ $('ce').textContent=pp(x.ce);$('cd').textContent=pp(x.cd);$('ce2').textContent=pp(x.ce);$('cd2').textContent=pp(x.cd);$('wacc').textContent=pct(x.w);
+ $('we').textContent=pct(x.we*100);$('wd').textContent=pct(x.wd*100);
+ $('eqbar').style.width=x.we*100+'%';$('debtbar').style.width=x.wd*100+'%';$('capitalBar').setAttribute('aria-label','Equity '+pct(x.we*100)+', deuda '+pct(x.wd*100));
+ $('cebar').style.width=(x.w>0?x.ce/x.w*100:0)+'%';$('cdbar').style.width=(x.w>0?x.cd/x.w*100:0)+'%';$('costBar').setAttribute('aria-label','Capital propio '+pp(x.ce)+', deuda '+pp(x.cd));
+ $('base').textContent=money(baseline.ev);
+ const z=dcf(x.w);$('dcfError').hidden=!!z;$('evChart').hidden=!z;
+ const warnings=[];
+ if(!z){
+ for(const k of ['ev','change','pvsum','pvtv','weight'])$(k).textContent='N/D';
+ $('dcfError').textContent='El WACC debe ser mayor que el crecimiento perpetuo del 3% para calcular el DCF. El WACC sí es válido como cálculo de costo de capital.';
+ $('interpretation').textContent='El WACC calculado es '+pct(x.w)+'. No se puede obtener el valor empresarial con el crecimiento perpetuo elegido.';
+ }else{
+ for(const k of ['ev','pvsum','pvtv'])$(k).textContent=money(z[k]);$('weight').textContent=pct(z.weight);
+ const change=(z.ev/baseline.ev-1)*100;
+ $('change').textContent=(change>0?'+':'')+pct(change);$('change').className=change>=0?'positive':'negative';
+ $('baseLabel').textContent=money(baseline.ev);$('evLabel').textContent=money(z.ev);const max=Math.max(z.ev,baseline.ev);$('baseBar').style.width=baseline.ev/max*100+'%';$('evBar').style.width=z.ev/max*100+'%';
+ $('interpretation').textContent='El WACC calculado es '+pct(x.w)+'. Frente al escenario original del 10%, el valor empresarial '+(Math.abs(change)<.000001?'permanece igual':change>0?'aumenta':'disminuye')+' con los demás supuestos constantes.';
+ if(x.w-3<1)warnings.push('La diferencia entre WACC y g es inferior a un punto porcentual: valoración muy sensible.');
+ if(z.weight>=70)warnings.push('El valor terminal tiene un peso elevado en la valoración.');
+ }
+ $('warning').textContent=warnings.join(' ');$('warning').hidden=!warnings.length;
+}
+inputs.forEach(el=>el.addEventListener('input',update));
+$('reset').addEventListener('click',()=>{inputs.forEach((el,i)=>el.value=defaults[i]);update()});
+update();
+</script></body></html>
